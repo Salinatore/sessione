@@ -1,0 +1,11 @@
+Intuitivamente il linguaggio L considerato non è regolare poiché l'automa a stati finiti, mentre consuma la stringa in input, dovrebbe "ricordare" tutto il primo numero e tutto il secondo numero per poter controllare la correttezza della somma.
+
+Piu' formalmente (ma non vi viene richiesto):
+Sia n il numero degli stati di un ipotetico DFA A tale che L(A) = L. 
+Si ha 0^n1^n1^n appartiene ad L.
+Nel leggere lo 0^n iniziale A deve passare per un loop 
+(tocca n+1 stati, includendo quello iniziale e l'ultimo raggiunto).
+Omettendo il loop si ha che A accetta anche una stringa 0^m1^n1^n con m<n
+(la quale non appartiene ad L poiché: o non ha lunghezza multipla di 3 
+oppure nelle cifre meno significative avremmo che 1+1=1).
+Contraddizione.

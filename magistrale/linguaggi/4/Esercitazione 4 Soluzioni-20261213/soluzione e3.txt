@@ -1,0 +1,52 @@
+b- Linguaggio L su alfabeto {0,1} delle stringhe il cui numero di 0 è uguale al numero di 1
+
+es. 0101,0011,01 appartengono ad L
+
+STESSA SOLUZIONE ES 3 punto a:
+
+Non e' regolare intuitivamente perche' un ipotetico automa a stati finiti per L 
+(che ha una "memoria" costante data dal suo numero n di stati), mentre consuma 
+una stringa 0^h1^h in input, dovrebbe "ricordare" la quantita' degli 0 (che sono 
+in quantita' h illimitata, dipendente dalla dimensione dell'input) per poter 
+controllare che gli 1 siano effettivamente tanti quanto gli 0 (altrimenti uscirebbe 
+dal linguaggio L) e accettare. 
+
+Piu' formalmente (ma non vi viene richiesto):
+Sia n il numero degli stati di un ipotetico DFA A tale che L(A) = L. 
+Si ha 0^n1^n appartiene ad L.
+Nel leggere lo 0^n iniziale A deve passare per un loop 
+(tocca n+1 stati, includendo quello iniziale e l'ultimo raggiunto).
+Omettendo il loop si ha che A accetta anche una stringa 0^m1^n con m<n
+(la quale non appartiene ad L).
+Contraddizione.
+
+c- Linguaggio L su alfabeto {a,b} delle stringhe con un numero pari di a ed almeno 3 b
+
+E' regolare perché intersezione di due linguaggi regolari su alfabeto {a,b}: 
+L1 (stringhe con un numero pari di a) intersecato con L2 (stringhe con almeno 3 b)
+
+d- Linguaggio L definito induttivamente come segue.
+Base: \epsilon, 0, e 1 appartengono ad L.
+Induzione: se w appartiene ad L, anche 0w0 e 1w1 appartengono ad L.
+(nessun altra stringa appartiene ad L)
+Prima di tutto capire che linguaggio è L (descriverlo direttamente come insieme di stringhe).
+
+L = {w \in \Sigma^∗ : w = w^R} (stringhe palindrome su {0,1})
+
+es. 010, 1001 appartengono ad L
+
+Non e' regolare intuitivamente perche' un ipotetico automa a stati finiti per L 
+(che ha una "memoria" costante data dal suo numero n di stati), mentre consuma 
+una stringa 0^h10^h in input, dovrebbe "ricordare" la quantita' degli 0 (che sono 
+in quantita' h illimitata, dipendente dalla dimensione dell'input) per poter 
+controllare che gli 0 dopo l'1 siano effettivamente tanti quanto gli 0 iniziali 
+(altrimenti uscirebbe dal linguaggio L) e accettare. 
+
+Piu' formalmente (ma non vi viene richiesto):
+Sia n il numero degli stati di un ipotetico DFA A tale che L(A) = L. 
+Si ha 0^n10^n appartiene ad L.
+Nel leggere lo 0^n iniziale A deve passare per un loop 
+(tocca n+1 stati, includendo quello iniziale e l'ultimo raggiunto).
+Omettendo il loop si ha che A accetta anche una stringa 0^m10^n con m<n
+(la quale non appartiene ad L).
+Contraddizione.
