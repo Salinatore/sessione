@@ -1,0 +1,102 @@
+1. Definire una grammatica libera dal contesto (CFG) per i seguenti linguaggi sull'alfabeto {a,b,c}:
+a- linguaggio delle stringhe a^n b^2n (mostrare che "aabbbb" è derivabile dalla CFG)
+
+SI
+aaabbbbbb
+\epsilon
+abb
+
+NO
+bab
+aaabbb
+
+1 S -> \epsilon
+2 S -> aSbb
+
+  2       2          1
+S => aSbb => aaSbbbb => aabbbb
+
+
+b- linguaggio delle stringhe (abc)^n (cba)^n
+
+SI
+
+abccba
+abcabccbacba
+\epsilon
+
+NO
+
+abcabccba
+aabb
+a
+cbaabc
+
+S -> \epsilon
+S -> abcScba
+
+
+c- linguaggio delle stringhe a^n b^m in cui n <= m
+
+SI
+
+\epsilon
+ab
+abb
+b
+
+NO
+
+a
+bba
+
+S -> \epsilon
+S -> aSb
+S -> Sb
+
+d- linguaggio delle stringhe a^n b^m c^n con n pari e m dispari
+
+SI
+
+aabcc
+b
+aabbbcc
+aaaabcccc
+
+NO
+
+\epsilon
+abc
+aabbcc
+baacc
+
+S -> A
+S -> aaScc
+A -> Abb
+A -> b
+
+e- linguaggio delle stringhe a^n b^m c^p in cui n <= m+p
+
+SI
+
+aabc
+aaaaaabbcccc
+aaaaaabbbbccc
+bbbb
+ccccc
+b
+c
+\epsilon
+bbccc
+
+NO
+
+aaabc
+baac
+
+S -> aSc
+S -> Sc
+S -> B
+B -> aBb
+B -> Bb
+B -> \epsilon

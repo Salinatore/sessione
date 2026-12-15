@@ -1,0 +1,1 @@
+Gli stati iniziali A ed F dei due DFA (ottenuti per trasformazione dalle due espressioni regolari iniziali) sono equivalenti, quindi i due DFA (e, di conseguenza, le due espressioni regolari iniziali) sono equivalenti.

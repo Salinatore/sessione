@@ -1,0 +1,15 @@
+L non e' regolare intuitivamente perche' un ipotetico automa a stati finiti per L 
+(che ha una "memoria" costante data dal suo numero n di stati), mentre consuma 
+una stringa (^h)^h in input, dovrebbe "ricordare" la quantita' delle "(" (che sono 
+in quantita' h illimitata, dipendente dalla dimensione dell'input) per poter 
+controllare che le ")" siano effettivamente tante quante le "(" (altrimenti uscirebbe 
+dal linguaggio L) e accettare. 
+
+Piu' formalmente (ma non vi viene richiesto):
+Sia n il numero degli stati di un ipotetico DFA A tale che L(A) = L. 
+Si ha (^n)^n appartiene ad L.
+Nel leggere lo (^n iniziale A deve passare per un loop 
+(tocca n+1 stati, includendo quello iniziale e l'ultimo raggiunto).
+Omettendo il loop si ha che A accetta anche una stringa (^m)^n con m<n
+(la quale non appartiene ad L).
+Contraddizione.

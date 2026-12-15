@@ -20,4 +20,10 @@ Due macro-categorie di esercizi:
 - Minimizzazione DFA (2)
 - Verifica equivalenza DFA (2)
 - Definizione se un linguaggio è regolare (1)
--
+
+## CONTEXT FREE LANGUAGES
+
+- Definizione CFG per un linguaggio (1)
+- Mostrare se un CFG è ambiguo (1)
+- Creazione PDA a stato finale e a pila vuota (1)
+- Trasformazione PDA da stato finale a pila vuota (2)

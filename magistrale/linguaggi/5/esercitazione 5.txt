@@ -1,0 +1,42 @@
+Correzione esercizi per casa.
+
+1) Terminare l'esercizio su equivalenza tra espressioni regolari
+
+2) Dire se i seguenti linguaggi sono regolari (possibilmente sfruttando le proprieta' 
+di chiusura) o meno. Giustificare la risposta.
+
+e- Linguaggio L delle parentesi tonde bilanciate; cioe', delle stringhe, sull'alfabeto 
+composto dai due simboli "(" e ")", definito induttivamente come segue.
+Base: \epsilon appartiene ad L.
+Induzione: se w e w' appartengono ad L, anche ww' e (w) appartengono ad L.
+(nessun altra stringa appartiene ad L)
+
+Esempi di stringhe del linguaggio: 
+()()((()))
+(()())
+(())((()))
+Esempi di stringhe non del linguaggio: 
+)(
+(()
+
+------------------------------------------------------------------------------
+
+1. Definire una grammatica libera dal contesto (CFG) per i seguenti linguaggi sull'alfabeto {a,b,c}:
+a- linguaggio delle stringhe a^n b^2n (mostrare che "aabbbb" è derivabile dalla CFG)
+b- linguaggio delle stringhe (abc)^n (cba)^n
+c- linguaggio delle stringhe a^n b^m in cui n <= m
+d- linguaggio delle stringhe a^n b^m c^n con n pari e m dispari
+e- linguaggio delle stringhe a^n b^m c^p in cui n <= m+p
+
+2. Dire se la CFG del punto "e" dell'esercizio 1 è ambigua o meno. In caso affermativo mostrare una stringa generata dalla CFG che abbia (almeno) due alberi sitattici/derivazioni canoniche sinistre. Mostrare tali alberi sintattici e le corrispondenti derivazioni canoniche sinistre.
+
+PER CASA
+
+Si consideri il linguaggio su alfabeto {(,)} delle stringhe generate dalla
+CFG
+S -> SS | (S) | ()
+Dire se tale CFG è ambigua o meno. In caso affermativo mostrare una stringa generata dalla CFG che abbia (almeno) due alberi sitattici/derivazioni canoniche sinistre. Mostrare tali alberi sintattici e le corrispondenti derivazioni canoniche sinistre.
+Mostrare inoltre le corrispondenti derivazioni canoniche destre.
+
+
+
