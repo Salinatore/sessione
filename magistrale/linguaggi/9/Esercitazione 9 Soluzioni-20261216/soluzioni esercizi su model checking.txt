@@ -1,0 +1,28 @@
+
+AUTOMI (LTS)
+
+Considerare l'automa contenuto nel file "esempio.adr".
+Per ognuna delle suguenti proprietà dire se la proprietà è soddisfatta o no. 
+Giustificare la risposta. In particolare in caso di risposta negativa indicare 
+una traccia massimale che non soddisfi la proprietà. 
+
+[] a
+NO: basta prendere la traccia "a b ..."  
+
+(a \/ c) U b
+SI: considerando entrambe le tracce massimali possibili 
+- traccia "a b b b b b b (per sempre)"  
+- traccia "a c b b b b b b (per sempre)"
+entrambe soddisfano la formula
+
+a U b
+NO: la traccia "a c ..." falsifica la formula
+
+()[](b \/ c)
+SI: 
+considerando entrambe le tracce massimali possibili 
+-1 traccia "a b b b b b b (per sempre)"  
+-2 traccia "a c b b b b b b (per sempre)"
+entrambe soddisfano la formula perchè:
+-1 traccia "b b b b b b (per sempre)" soddisfa [](b \/ c)
+-2 traccia "c b b b b b b (per sempre)" soddisfa [](b \/ c)

@@ -1,0 +1,72 @@
+-----------------------------------------------------------------------------
+ESERCIZI SU LOGICA
+-----------------------------------------------------------------------------
+
+LOGICA PROPOSIZIONI
+
+Per ognuna delle seguenti formule dire se e', o meno, logicamente equivalente a 
+(-p \/ -q) => r.
+Giustificare la risposta: in caso negativo mostrare un modello che le distingua 
+(cioe' tale che una sia vera e l'altra sia falsa).
+q \/ (p \/ r) 
+(q \/ r) /\ (p \/ r)
+(p \/ r) /\ q
+-r => (p /\ q)
+
+Per ognuna delle seguenti formule dire se e', o meno, valida (una tautologia).
+Giustificare la risposta: in caso negativo mostrare un modello che la renda falsa.
+(p => q) \/ -q 
+(p => q) \/ -p 
+
+LOGICA PREDICATI
+
+Si consideri la seguente formula su P = {greater/2}, F={}, C={}
+\forall x \exists y greater(x,y) 
+Per ognuna dei seguenti modelli M dire se soddisfa, o meno, tale formula.
+- Il modello M che ha come universo di valori A = {a,b,c} e che considera
+il predicato "greater" essere T per le coppie (x,y) appartenenti a 
+{(a,b),(a,c),(b,c)}
+- Il modello M che ha come universo di valori A = {a,b,c} e che considera
+il predicato "greater" essere T per le coppie (x,y) appartenenti a 
+{(a,b),(b,a),(c,a)}
+- Il modello M che ha come universo di valori A l'insieme dei numeri naturali 
+e che considera il predicato "greater" essere T per le coppie (x,y) tali che y > x
+- Il modello M che ha come universo di valori A l'insieme dei numeri interi 
+negativi e che considera il predicato "greater" essere T per le coppie (x,y) 
+tali che y > x
+
+-----------------------------------------------------------------------------
+MODALITA' MODEL CHECKING DI AUTOMI (LTS)
+-----------------------------------------------------------------------------
+
+Tramite il tool Tina possiamo fare model checking di automi (tecnicamente Labeled Transition 
+Systems, cioè NFA senza stati di accettazione) per verificare loro proprietà temporali.
+Tali proprietà sono specificate tramite la logica: Linear Temporal Logic (LTL).
+
+Considerare l'automa (nelle slides di lezione) contenuto in "mutualExclusion.adr":
+-re1/re2: utente1/utente2 richiedono di entrare in sez. critica
+-en1/en2: utente1/utente2 entrano in sezione critica 
+-ex1/ex2: utente1/utente2 escono da sez. critica 
+
+Usare il tool TINA NetDraw ed il comando "selt" per fare model checking delle 
+proprieta' (nelle slides di lezione):
+- no contemporanea presenza dei due utenti in sezione critica
+[](en1 => (-en2 U ex1)) /\ [](en2 => (-en1 U ex2))
+- ogni volta che si accetta la richiesta di un utente di entrare, 
+successivamente entrera'
+[](re1=>(<>en1)) /\ [](re2=>(<>en2))
+- la request dell'utente 1 e dell'utente 2 verra' effettivamente prima o poi accettata
+<>re1 /\ <>re2
+
+-----------------------------------------------------------------------------
+ESERCIZIO PER CASA SU LOGICA
+-----------------------------------------------------------------------------
+
+LOGICA PROPOSIZIONI
+
+Per ognuna delle seguenti formule dire se e', o meno, logicamente equivalente a 
+(-p \/ -q) => r.
+Giustificare la risposta: in caso negativo mostrare un modello che le distingua 
+(cio  tale che una sia vera e l'altra sia falsa).
+(-q \/ -r) => p
+r \/ -(q => -p)

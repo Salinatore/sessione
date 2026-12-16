@@ -31,3 +31,9 @@ Due macro-categorie di esercizi:
 - Trasformazione CFG a PDA da pila vuota (2) <da rivedere>
 - Mostrare la lm di una stringa dato un CFG (1)
 - Descrizioni istantanee di un PDA per riconoscere una stringa (1)
+- Trasformazione PDA da pila vuota a CFG (2) <da rivedere>
+
+## LOGICA
+
+- Ugualianza formule logiche proposizionali
+- Capire se un modello soddisfa una formula

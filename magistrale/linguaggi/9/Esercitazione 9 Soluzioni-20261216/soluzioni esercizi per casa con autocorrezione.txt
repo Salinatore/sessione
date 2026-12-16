@@ -1,0 +1,14 @@
+AUTOMI (LTS) CON AUTOCORREZIONE
+
+<>c 
+NO: la traccia "a b b b b b b (per sempre)" falsifica la formula
+
+a U ()b
+SI:
+considerando entrambe le tracce massimali possibili 
+-1 traccia "a b b b b b b (per sempre)"  
+-2 traccia "a c b b b b b b (per sempre)"
+entrambe soddisfano la formula perchè:
+tali tracce soddisfano la formula "a" e
+-1 traccia "b b b b b b (per sempre)" soddisfa ()b
+-2 traccia "c b b b b b b (per sempre)" soddisfa ()b
