@@ -16,14 +16,14 @@ Mostrare inoltre le corrispondenti derivazioni canoniche destre.
 a- linguaggio delle stringhe { 0^n 1^n | n>= 0} (mostrare che "0011" è riconosciuta dal PDA)
 
 SI \epsilon, 01, 0011, 000111,...
-NO 0101,10,0,1 
+NO 0101,10,0,1
 
 b- linguaggio delle stringhe in cui il numero di 0 e' uguale al numero di 1
 
 SI 0101 , 10, \epsilon, 01, 0011, 000111,...
-NO 0 , 1, 010, 101, 001 
+NO 0 , 1, 010, 101, 001
 
-c- linguaggio delle stringhe in cui il numero di 0 e' maggiore o uguale del numero di 1 
+c- linguaggio delle stringhe in cui il numero di 0 e' maggiore o uguale del numero di 1
 
 2. Definire un PDA che riconosca **per pila vuota** il linguaggio delle stringhe binarie in cui il numero di 0 è uguale al numero di 1.
 
@@ -42,5 +42,3 @@ Considerare la stringa "aabc". Mostrare:
 il PDA a riconoscere tale stringa
 
 2) Definire un PDA che riconosca **per pila vuota** il linguaggio delle stringhe binarie in cui il numero di 0 è uguale al doppio del numero di 1.
-
-

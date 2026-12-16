@@ -1,0 +1,66 @@
+ESERCIZI PER CASA
+
+1) Si consideri il PDA costruito dalla CFG del file "CFG_5.jff" all'esercizio 5.
+Considerare la stringa "aabc". Mostrare:
+- una derivazione canonica sinistra (lm) di tale stringa con la CFG
+- la sequenza di passaggi di configurazione (descrizioni istantanee) che portano
+il PDA a riconoscere tale stringa
+
+2) Definire un PDA che riconosca **per pila vuota** il linguaggio delle stringhe binarie in cui il numero di 0 è uguale al doppio del numero di 1.
+
+-----
+
+Esercizi su parsing con algoritmo CYK e backpointers
+
+Prima riprendiamo esempio parsing stringa "baaba" visto in slides di lezione.
+
+Per calcolare le variabili A che fanno parte, es., dell'insieme X25
+(cioe' le variabili da cui è possibile derivare la sottostringa "aaba")
+dobbiamo considerare le produzioni A->BC con B e C appartenenti
+alle coppie di insiemi (B appartiene al primo e C al secondo):
+- (X22,X35) cioe' con B derivo "a" e con C derivo "aba"
+- (X23,X45) cioe' con B derivo "aa" e con C derivo "ba"
+- (X24,X55) cioe' con B derivo "aab" e con C derivo "a"
+
+1. Si consideri la grammatica in CNF con variabile iniziale S:
+
+S -> PB | AV | SJ
+J -> CS
+A -> NN
+B -> VN | VP | MV
+N -> f | s | b | l
+P -> i | t
+V -> c | f | s | b | l
+M -> c
+C -> a
+
+a) Usare l'algoritmo CYK per fare parsing della stringa "blb" segnando le produzioni applicate (backpointers).
+b) Disegnare il parse tree di "blb" ottenuto seguendo i backpointers.
+
+
+2. Si aggiunga alla grammatica dell'esercizio 1 la produzione: S -> NB
+
+S -> PB | AV | SJ | NB
+J -> CS
+A -> NN
+B -> VN | VP | MV
+N -> f | s | b | l
+P -> i | t
+V -> c | f | s | b | l
+M -> c
+C -> a
+
+a) Usare l'algoritmo CYK per fare parsing della stringa "blb" segnando le produzioni applicate (backpointers).
+b) Disegnare i parse trees di "blb" ottenuti seguendo i backpointers.
+
+
+3. Si consideri la stessa grammatica G dell'esercizio 2 e la stringa w = "icfatcs"
+
+a) Usare l'algoritmo CYK per fare parsing della stringa w segnando le produzioni applicate (backpointers).
+b) Dire se la stringa w appartiene o meno a L(G). Giustificare la risposta. In caso affermativo mostrare i parse trees di w ottenuti seguendo i backpointers.
+
+4. Come esercizio 3, considerando però la stringa w = "atcs"
+
+----
+
+5. Applicare la trasformazione standard per costruire una CFG a partire dal PDA esercizio5.jff (che riconosce **per pila vuota**)

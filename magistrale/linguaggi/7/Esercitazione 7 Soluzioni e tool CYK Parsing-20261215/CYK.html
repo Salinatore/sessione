@@ -1,0 +1,276 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CYK · Backpointer Explorer</title><style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#e9efff;background:#0b1220}*{box-sizing:border-box}body{margin:0}header{padding:22px 30px;border-bottom:1px solid #26334b;background:#101b2c}h1{font-size:25px;margin:0 0 6px}header p{margin:0;color:#a9b9d1}main{padding:20px;width:100%;max-width:none;margin:auto}.controls{display:grid;grid-template-columns:minmax(270px,1fr) 220px;gap:15px}.panel{background:#132039;border:1px solid #2b3e5c;border-radius:13px;padding:16px}label{display:block;color:#b9c9e2;font-weight:650;font-size:13px;margin-bottom:7px}textarea,input{background:#0a1425;color:#f3f6ff;border:1px solid #455a79;border-radius:8px;padding:10px;width:100%;font:14px ui-monospace,Consolas,monospace}textarea{height:178px;resize:vertical}input{height:42px}button{border:1px solid #5073a6;background:#223b61;color:#fff;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:650}button.primary{background:#2563eb;border-color:#528bff}button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:not-allowed}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.status{color:#bbd4ff;margin:10px 0;font-size:14px}.visual{overflow:auto;position:relative;cursor:pointer;min-height:400px;background:#0d182b;border:1px solid #2b3e5c;border-radius:13px;padding:14px}#stage{position:relative;margin:0}#arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:3}.cell{position:absolute;background:#172c49;border:1px solid #44658b;border-radius:9px;padding:5px 7px;min-height:70px;z-index:2}.cell.pending{opacity:1}.cell.next{border:2px solid #fbbf24;background:#45391e;opacity:1}.cell.pair{border:3px solid #ff3030;background:#742020;box-shadow:0 0 0 4px #ff303077,0 0 22px #ff353588;opacity:1}.cell.working{border-color:#78a6ee}.cell.focus{background:#a61e2b!important;border:3px solid #ff4444!important;opacity:1}.cell.below-left{background:#45391e!important;border:2px solid #b99a51!important;opacity:1}.cell.below-right{background:#254a3c!important;border:2px solid #579b79!important;opacity:1}.cell.chosen-left{background:#76591d!important;border:3px solid #ffcc55!important;opacity:1}.cell.chosen-right{background:#23664c!important;border:3px solid #7ff0b4!important;opacity:1}.cell.pair .index{background:#742020}.cell.next .index{background:#45391e}.preview-note{color:#ffdf94;font-size:13px;margin:8px 0}.cell .index{font-size:14px;color:#e4edff;margin-bottom:6px;position:relative;z-index:5;background:#172c49;border-radius:3px;padding:2px 3px;display:table;pointer-events:none}.symbols{display:flex;gap:4px;flex-wrap:wrap;position:relative;z-index:5}.symbol{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;padding:0 5px;border:1px solid #628cbf;background:#24476e;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}.symbol.active{background:#b000ff;color:#fff;border-color:#efb4ff;box-shadow:0 0 0 2px #d633ff88,0 0 12px #c000ff77}.symbol.new-backpointer{background:#f5a5ad;color:#57121b;border-color:#ffd0d5;box-shadow:0 0 0 2px #ff858544}.symbol.target{background:#36c9a0;color:#092b27;border-color:#b2ffea}.token{position:absolute;text-align:center;color:#fff;font:700 16px ui-monospace,monospace}.legend{font-size:13px;color:#9fb6d2;line-height:1.7}.detail{font:13px ui-monospace,monospace;white-space:pre-wrap;color:#cce2ff;min-height:100px}.tip{font-size:13px;color:#c4d4e9}.good{color:#55e4ac}.bad{color:#ff9a9a}#message{min-height:20px;color:#ffc7a0}.grid2{display:grid;grid-template-columns: minmax(0,1fr) 330px;gap:16px;margin-top:16px}@media(max-width:1000px){.grid2,.controls{grid-template-columns:1fr}}.footer{font-size:12px;color:#8ea3c0;margin-top:15px}code{color:#ffe09c} .toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:#c7d8ee}.toggle input{width:auto;height:auto} .stat{font-size:13px;color:#b9c9e2}
+ .cell .index{color:transparent!important;text-shadow:none!important} .cell .index-overlay{color:#fff!important} 
+/* Barra laterale compatta per navigazione e traceback */
+.workspace{display:grid;grid-template-columns:156px minmax(0,1fr);gap:12px;align-items:start;margin-top:14px}
+.sidebar{position:sticky;top:8px;min-width:0;padding:9px;background:#132039;border:1px solid #2b3e5c;border-radius:10px}
+.sidebar .buttons{display:flex;flex-direction:column;gap:6px;margin:0}
+.sidebar button{width:100%;padding:8px 5px;font-size:12px;line-height:1.25;white-space:normal}
+.sidebar .toggle{font-size:11px;line-height:1.3;margin-top:7px}
+.sidebar .toggle input{flex-shrink:0}
+.sidebar #trees{display:none;margin-top:0!important;padding:0;border:0;background:transparent}
+.sidebar #trees h3{font-size:13px;margin:0 0 8px}
+.sidebar #treeList{display:flex!important;flex-direction:column;gap:6px!important}
+.sidebar #treeStatus{font-size:11px;line-height:1.3}
+.sidebar #trace{margin-top:6px}.sidebar-grammar{margin:10px 0;padding:9px 5px;border-top:1px solid #344d70;border-bottom:1px solid #344d70}.sidebar-grammar strong{display:block;font-size:12px;margin-bottom:7px;color:#dce9ff}.sidebar-grammar pre{margin:0;font:11px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#d8e6ff}
+.chart-column{min-width:0}
+.chart-column .visual{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:flex-start}#stage{flex:none}
+@media(max-width:550px){.workspace{grid-template-columns:116px minmax(0,1fr);gap:7px}.sidebar{padding:5px}.sidebar button{font-size:11px;padding:7px 3px}}
+
+.sidebar .intermediate-state{font-size:12px;text-align:center;color:#ffe09c;padding:3px 2px 8px;font-weight:700}.sidebar #acceptance{font-weight:750;text-align:center;margin:10px 0;font-size:13px}.sidebar .sidebar-zoom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0 0;padding-top:10px;border-top:1px solid #344d70;align-items:center}
+.sidebar .sidebar-zoom strong{grid-column:1/-1;font-size:12px}
+.sidebar .sidebar-zoom #zoomValue{min-width:0!important;font-size:11px}
+.sidebar .sidebar-zoom #zoomReset{grid-column:1/-1}
+.sidebar .sidebar-zoom .tip{grid-column:1/-1;font-size:10px;line-height:1.35}
+.sidebar .sidebar-zoom button{padding:7px 2px}
+.field-with-clear{position:relative}.field-with-clear textarea,.field-with-clear input{padding-right:38px}.field-with-clear .clear-field{position:absolute;right:7px;top:7px;width:27px;height:27px;padding:0;border-radius:6px;background:#304666;border:1px solid #6984aa;color:#fff;font-size:21px;line-height:1}.field-with-clear .clear-field:hover{background:#a63850}.field-with-clear .clear-field{display:flex;align-items:center;justify-content:center}
+/* Fit the left panel to the longest grammar production. */
+.workspace{grid-template-columns:var(--sidebar-width,156px) minmax(0,1fr)}
+.sidebar-grammar pre{white-space:pre;overflow-wrap:normal;word-break:normal}
+@media(max-width:550px){.workspace{grid-template-columns:var(--sidebar-width,156px) minmax(0,1fr)}}
+</style></head><body><header><h1>CYK · Backpointer Explorer</h1></header><main><div class="controls"><div class="panel"><label for="grammar">CNF grammar (one rule per line, alternatives separated by |)</label><div class="field-with-clear"><textarea id="grammar">S -> AB | BC
+A -> BA | a
+B -> CC | b
+C -> AB | a</textarea><button type="button" class="clear-field" id="clearGrammar" aria-label="Clear grammar" title="Clear grammar"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div><div class="tip">Supported productions: <code>A → BC</code> e <code>A → a</code>. For multi-character nonterminals, use <code>S -> Noun VP</code>.</div></div><div class="panel"><label for="input">Input string</label><div class="field-with-clear"><input id="input" value="baaba"><button type="button" class="clear-field" id="clearInput" aria-label="Clear input string" title="Clear input string"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div><div class="buttons"><button id="init" class="primary">Prepare CYK</button></div><div class="stat" id="stats">Ready.</div><p class="tip">Separate whole-word tokens with spaces. For <code>baaba</code> individual characters are used.</p></div></div><div class="buttons"><button id="step">Next step</button><button id="all" class="primary">Complete all</button><button id="back">Previous step</button><button id="reset">Restart</button><button id="intermediateToggle" type="button" aria-pressed="false">Intermediate highlighting: OFF</button><div id="intermediateState" class="intermediate-state">To be done</div><button id="trace" class="primary">Traceback · all parse trees</button></div><div class="status" id="status"></div><p class="tip">Click anywhere in the chart to advance one step. Red marks the current span; pale yellow and green mark dependencies. Muted gold and green mark the selected pair.</p><div class="buttons" style="align-items:center"><strong>Chart zoom</strong><button id="zoomOut" title="Zoom out">−</button><span id="zoomValue" style="min-width:54px;text-align:center">100%</span><button id="zoomIn" title="Zoom in">+</button><button id="zoomReset">100%</button><span class="tip">Ctrl + mouse wheel over the chart to zoom</span></div><div class="visual" id="visual" title="Click to advance one step"><div id="stage"><svg id="arrows"></svg></div></div><div id="message" role="status"></div><section id="trees" class="panel" style="display:none;margin-top:12px"><h3>Select a parse tree</h3><p class="tip" id="treeStatus" style="display:none"></p><div id="treeList" style="display:flex;flex-wrap:wrap;gap:15px"></div><button id="exportTrees" type="button" style="margin-top:12px;width:100%">Download parse trees (PNG)</button></section><div class="footer">Standalone application: no server, external libraries, or Internet connection required. All backpointer alternatives are retained.</div></main><script>
+(()=>{'use strict';const $=id=>document.getElementById(id);let rules=[],tokens=[],chart=[],steps=[],count=0,selection=new Map(),colors=['#fbbe5b','#57d7c0','#c99aff','#ff879d','#80baff','#b1df6e','#ffad72','#6de4eb'];let tracebackAmbiguity=null;const CW=145,CH=99,GX=19,GY=24;
+function parse(){let raw=$('grammar').value.split(/\n/),r=[],nonterms=new Set();for(const line of raw){const m=line.trim().match(/^([^\s]+)\s*(?:->|→)\s*(.+)$/);if(!m){if(line.trim())throw Error('Invalid rule: '+line);continue}nonterms.add(m[1]);}for(const line of raw){if(!line.trim())continue;const m=line.trim().match(/^([^\s]+)\s*(?:->|→)\s*(.+)$/),A=m[1];for(let alt of m[2].split('|')){alt=alt.trim();let rhs=alt.split(/\s+/);if(rhs.length===1 && !nonterms.has(rhs[0]) && rhs[0].length===2 && [...rhs[0]].every(c=>nonterms.has(c)))rhs=[...rhs[0]];if(rhs.length===1&& !nonterms.has(rhs[0]))r.push({A,rhs,type:'term'});else if(rhs.length===2&&rhs.every(x=>nonterms.has(x)))r.push({A,rhs,type:'binary'});else throw Error('Non-CNF production: '+A+' → '+alt);}}return r;}
+function tokenize(s){s=s.trim();if(!s)throw Error('Enter an input string.');return /\s/.test(s)?s.split(/\s+/):[...s];}
+function compute(){rules=parse();tokens=tokenize($('input').value);if(tokens.length>15)throw Error('Maximum 15 tokens to keep the chart readable.');const n=tokens.length;chart=Array.from({length:n},()=>Array.from({length:n},()=>new Map()));steps=[];for(let len=1;len<=n;len++)for(let i=0;i+len<=n;i++){let j=i+len-1,cell=chart[i][j];if(len===1){for(const r of rules.filter(r=>r.type==='term'&&r.rhs[0]===tokens[i])){if(!cell.has(r.A))cell.set(r.A,[]);cell.get(r.A).push({type:'term',token:tokens[i]});}}else{for(let k=i;k<j;k++){const left=chart[i][k],right=chart[k+1][j];for(const r of rules.filter(r=>r.type==='binary'))if(left.has(r.rhs[0])&&right.has(r.rhs[1])){if(!cell.has(r.A))cell.set(r.A,[]);cell.get(r.A).push({type:'binary',k,B:r.rhs[0],C:r.rhs[1]});}}}if(len===1){steps.push({i,j,len,type:'term-focus'});steps.push({i,j,len,type:'term'});}else {steps.push({i,j,len,type:'focus'});for(let k=i;k<j;k++){steps.push({i,j,len,k,type:'select'});steps.push({i,j,len,k,type:'pair'});}}}steps.push({type:'finish'});count=0;selection.clear();tracebackAmbiguity=null;$('trees').style.display='none';activeTree=-1;traceOptions=[];render();}
+function partial(){const done=Array.from({length:tokens.length},()=>Array.from({length:tokens.length},()=>new Map()));for(const step of steps.slice(0,count)){if(step.type==='focus'||step.type==='select'||step.type==='term-focus'||step.type==='finish')continue;const dest=done[step.i][step.j],full=chart[step.i][step.j];for(const [A,backs] of full){const picked=backs.filter(bp=>step.type==='term'?bp.type==='term':bp.type==='binary'&&bp.k===step.k);if(picked.length){if(!dest.has(A))dest.set(A,[]);dest.get(A).push(...picked)}}}return done;}
+function visible(i,j){return steps.slice(0,count).some(s=>s.i===i&&s.j===j)}
+function node(i,j,A){return [...document.querySelectorAll('[data-sym]')].find(e=>+e.dataset.i===i&&+e.dataset.j===j&&e.dataset.sym===A)}
+function newlyAdded(){
+ const last=steps[count-1];
+ if(!last||(last.type!=='pair'&&last.type!=='term'))return null;
+ const added=new Map();
+ for(const [A,backs] of chart[last.i][last.j])for(const bp of backs){
+  if(last.type==='term'&&bp.type==='term'){
+   if(!added.has(A))added.set(A,new Set());
+   added.get(A).add(`${A}:term:${bp.token}`);
+  }else if(last.type==='pair'&&bp.type==='binary'&&bp.k===last.k){
+   if(!added.has(A))added.set(A,new Set());
+   added.get(A).add(`${A}:${bp.k}:${bp.B}:${bp.C}`);
+  }
+ }
+ return {i:last.i,j:last.j,added};
+}
+function render(){const n=tokens.length,stage=$('stage'),svg=$('arrows'),done=partial(),newHighlight=newlyAdded(),next=steps[count],last=steps[count-1],highlightStep=count===steps.length?null:[...steps.slice(0,count)].reverse().find(s=>s.type==='focus'||s.type==='select'||s.type==='term'||s.type==='term-focus'),highlight=highlightStep&&highlightStep.type;stage.querySelectorAll('.cell,.token,.index-overlay,.symbol-text-overlay').forEach(e=>e.remove());const width=n*(CW+GX)+40,height=n*(CH+GY)+90;stage.style.width=width+'px';stage.style.height=height+'px';svg.setAttribute('width',width);svg.setAttribute('height',height);svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.innerHTML='';for(let len=n;len>=1;len--)for(let i=0;i+len<=n;i++){const j=i+len-1,vis=visible(i,j),isNext=next&&next.i===i&&next.j===j,isPair=next&&next.type==='pair'&&((i===next.i&&j===next.k)||(i===next.k+1&&j===next.j)),x=20+i*(CW+GX),y=15+(n-len)*(CH+GY);const el=document.createElement('div');let shade='';if(highlight){if(i===highlightStep.i&&j===highlightStep.j)shade=' focus';else if(highlight==='select'&&i===highlightStep.i&&j===highlightStep.k)shade=' chosen-left';else if(highlight==='select'&&i===highlightStep.k+1&&j===highlightStep.j)shade=' chosen-right';else if(i===highlightStep.i&&j<highlightStep.j&&j>=highlightStep.i)shade=' below-left';else if(j===highlightStep.j&&i>highlightStep.i&&i<=highlightStep.j)shade=' below-right';}el.className='cell'+(!vis?' pending':' working')+shade;el.style.cssText=`left:${x}px;top:${y}px;width:${CW}px;height:${CH-10}px`;const index=document.createElement('div');index.className='index';index.textContent=`[${i+1},${j+1}] · ${tokens.slice(i,j+1).join('')}`;el.append(index);const group=document.createElement('div');group.className='symbols';el.append(group);for(const [A] of done[i][j]){const b=document.createElement('span');b.className='symbol'+(selection.has(`${i}:${j}:${A}`)?' active':newHighlight&&newHighlight.i===i&&newHighlight.j===j&&newHighlight.added.has(A)?' new-backpointer':'');b.textContent=A;b.dataset.i=i;b.dataset.j=j;b.dataset.sym=A;b.title=`${A} [${i+1},${j+1}]`;b.onclick=(event)=>{event.stopPropagation();const key=`${i}:${j}:${A}`;const backs=done[i][j].get(A)||[];const allowed=activeTree>=0?traceOptions[activeTree]:null;const options=backs.filter(bp=>!allowed||allowed.has(bp.type==='term'?`${i}:${j}:${A}:term:${bp.token}`:`${i}:${j}:${A}:${bp.k}:${bp.B}:${bp.C}`));const previous=selection.get(key);if(previous===undefined)selection.set(key,-1);else if(options.length<=1)selection.delete(key);else if(previous+1<options.length)selection.set(key,previous+1);else selection.delete(key);render()};group.append(b)}stage.append(el)}for(let i=0;i<n;i++){let t=document.createElement('div');t.className='token';t.dataset.tokenIndex=i;t.style.cssText=`left:${20+i*(CW+GX)}px;top:${18+n*(CH+GY)}px;width:${CW}px`;t.append(document.createTextNode(`${i+1}: `));const character=document.createElement('span');character.className='terminal-character';character.textContent=tokens[i];t.append(character);if(highlight&&i>=highlightStep.i&&i<=highlightStep.j){t.style.color=highlight==='select'?(i<=highlightStep.k?'#ffcc55':'#7ff0b4'):'#ff4444';t.style.textShadow='0 0 9px currentColor';}stage.append(t)}drawArrows(done,activeTree>=0?traceOptions[activeTree]:null,activeTree>=0?null:newHighlight);
+// Render ONLY the symbol characters above the SVG arrows. The original symbol
+// elements retain their backgrounds, borders, highlighting and click handlers.
+// Their text is made transparent to avoid double-rendering.
+stage.querySelectorAll('.cell .symbol').forEach(symbol=>{
+ const style=getComputedStyle(symbol),r=symbol.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+ const overlay=document.createElement('span');overlay.className='symbol-text-overlay';
+ overlay.textContent=symbol.textContent;
+ overlay.style.cssText=`position:absolute;left:${(r.left-sr.left)/zoomLevel}px;top:${(r.top-sr.top)/zoomLevel}px;width:${r.width/zoomLevel}px;height:${r.height/zoomLevel}px;display:flex;align-items:center;justify-content:center;z-index:8;pointer-events:none;background:transparent;border:0;box-shadow:none;color:${style.color};font:${style.font};letter-spacing:${style.letterSpacing};white-space:nowrap`;
+ stage.append(overlay);
+ symbol.style.color='transparent';
+});
+stage.querySelectorAll('.cell .index').forEach(label=>{const cell=label.parentElement,copy=label.cloneNode(true);copy.className='index-overlay';copy.style.cssText=`position:absolute;left:${cell.offsetLeft+label.offsetLeft}px;top:${cell.offsetTop+label.offsetTop}px;z-index:8;background:transparent;color:#fff;text-shadow:0 1px 2px #07101e,1px 0 2px #07101e,-1px 0 2px #07101e;font-size:14px;padding:2px 3px;border-radius:3px;pointer-events:none;white-space:nowrap`;stage.append(copy);label.style.visibility='hidden'});const accepted=count===steps.length&&chart[0][n-1].has('S');let upcoming=next&&next.type!=='finish'?(next.type==='term-focus'?`Next: highlight the terminal and cell [${next.i+1},${next.j+1}]`:next.type==='term'?`Next: read the terminal in cell [${next.i+1},${next.j+1}]`:next.type==='focus'?`Next: highlight cell [${next.i+1},${next.j+1}] and its dependencies`:next.type==='select'?`Next: highlight the next pair for [${next.i+1},${next.j+1}]`:`Next: compare [${next.i+1},${next.k+1}] and [${next.k+2},${next.j+1}] to fill [${next.i+1},${next.j+1}] (k=${next.k+1})`):'All comparisons completed';const acceptance=$('acceptance');acceptance.textContent=count===steps.length?(accepted?(tracebackAmbiguity===null?'STRING ACCEPTED':`STRING ACCEPTED (${tracebackAmbiguity?'ambiguous':'not ambiguous'})`):'STRING REJECTED'):'';acceptance.className=count===steps.length?(accepted?'good':'bad'):'';updateIntermediateState();$('stats').textContent=`${n} tokens · ${rules.length} productions · ${steps.length} operations`;$('step').disabled=$('all').disabled=count===steps.length;$('back').disabled=count===0;$('trace').disabled=count!==steps.length||!chart[0][n-1].has('S');$('trace').style.display=accepted?'block':'none';}
+function anchor(el){const r=el.getBoundingClientRect(),s=$('stage').getBoundingClientRect();return {x:(r.left-s.left+r.width/2)/zoomLevel,y:(r.top-s.top+r.height/2)/zoomLevel}}
+function svgEl(tag,attrs){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e}
+function drawArrows(done,allowed=null,newHighlight=null){const svg=$('arrows');let all=[];for(let i=0;i<tokens.length;i++)for(let j=i;j<tokens.length;j++){const s={i,j};for(const [A,backs] of done[i][j])for(let idx=0;idx<backs.length;idx++){let bp=backs[idx];if(bp.type==='term'){if(allowed&&!allowed.has(`${s.i}:${s.j}:${A}:term:${bp.token}`))continue;const selected=selection.has(`${s.i}:${s.j}:${A}`);const from=node(s.i,s.j,A),target=document.querySelector(`[data-token-index="${s.i}"]`);if(from&&target)all.push({s,A,bp,idx,selected,from,terminal:target.querySelector('.terminal-character'),newlyAdded:!!(newHighlight&&newHighlight.i===s.i&&newHighlight.j===s.j&&newHighlight.added.get(A)?.has(`${A}:term:${bp.token}`))});continue;}if(bp.type!=='binary')continue;if(allowed&&!allowed.has(`${s.i}:${s.j}:${A}:${bp.k}:${bp.B}:${bp.C}`))continue;const selected=selection.has(`${s.i}:${s.j}:${A}`);const from=node(s.i,s.j,A),left=node(s.i,bp.k,bp.B),right=node(bp.k+1,s.j,bp.C);if(from&&left&&right)all.push({s,A,bp,idx,selected,from,left,right,newlyAdded:!!(newHighlight&&newHighlight.i===s.i&&newHighlight.j===s.j&&newHighlight.added.get(A)?.has(`${A}:${bp.k}:${bp.B}:${bp.C}`))})}}for(const a of all){const key=`${a.s.i}:${a.s.j}:${a.A}`,mode=selection.get(key),matching=all.filter(item=>item.s.i===a.s.i&&item.s.j===a.s.j&&item.A===a.A),isEmphasized=mode===-1||(mode!==undefined&&matching.indexOf(a)===mode);const p=anchor(a.from),targets=a.terminal?[anchor(a.terminal)]:[anchor(a.left),anchor(a.right)],colIdx=(a.idx+Array.from(done[a.s.i][a.s.j].keys()).indexOf(a.A)*2)%colors.length,color=colors[colIdx],opacity=selection.size?(isEmphasized?1:.2):a.newlyAdded?1:.78;targets.forEach((q,side)=>{const offset=(a.idx%5-2)*3+(side?3:-3),startX=p.x+offset,startY=p.y+13,endX=a.terminal?q.x:q.x+offset,endY=a.terminal?q.y-12:q.y-14;let path=svgEl('path',{d:`M${startX},${startY} C${startX+offset},${(startY+endY)/2} ${endX-offset},${(startY+endY)/2} ${endX},${endY}`,fill:'none',stroke:color,'stroke-width':isEmphasized||a.newlyAdded?3:1.7,'stroke-opacity':opacity,'stroke-linecap':'round'});svg.append(path)});} }
+function showDetail(done){let box=$('detail');if(!selection.size){box.textContent='Click a nonterminal to see its derivations and child-cell positions.';return}let [i,j,A]=[...selection].at(-1).split(':');i=Number(i);j=Number(j),bps=done[i][j].get(A)||[];box.textContent=`${A} [${i+1},${j+1}]\n${tokens.slice(i,j+1).join('')}\n\n`+bps.map((bp,p)=>bp.type==='term'?`${p+1}. ${A} → ${bp.token} (terminal)`:`${p+1}. ${A} → ${bp.B} ${bp.C}\n   k = ${bp.k+1}\n   ↳ ${bp.B} [${i+1},${bp.k+1}]\n   ↳ ${bp.C} [${bp.k+2},${j+1}]`).join('\n\n');}
+
+function enumerateTrees(){
+ const memo=new Map(),LIMIT=300;
+ function build(i,j,A,visiting=new Set()){
+  const key=`${i}:${j}:${A}`;
+  if(memo.has(key))return memo.get(key);
+  if(visiting.has(key))return [];
+  visiting.add(key);
+  const result=[];
+  for(const bp of chart[i][j].get(A)||[]){
+   if(bp.type==='term'){result.push({name:A,children:[{name:bp.token,children:[]}]});continue;}
+   const ls=build(i,bp.k,bp.B,visiting),rs=build(bp.k+1,j,bp.C,visiting);
+   for(const l of ls)for(const r of rs){result.push({name:A,children:[l,r]});if(result.length>=LIMIT)break;if(result.length>=LIMIT)break;}
+   if(result.length>=LIMIT)break;
+  }
+  visiting.delete(key);memo.set(key,result);return result;
+ }
+ return build(0,tokens.length-1,'S');
+}
+let activeTree=-1,traceOptions=[],parsedTrees=[];
+function treeLinks(tree){
+ const links=new Set();
+ const leaves=t=>t.children.length===0?1:t.children.reduce((sum,c)=>sum+leaves(c),0);
+ function walk(t,i,j){
+  if(t.children.length===1){links.add(`${i}:${j}:${t.name}:term:${t.children[0].name}`);return;}
+  if(t.children.length!==2)return;
+  const [l,r]=t.children,k=i+leaves(l)-1;
+  links.add(`${i}:${j}:${t.name}:${k}:${l.name}:${r.name}`);
+  walk(l,i,k);walk(r,k+1,j);
+ }
+ walk(tree,0,tokens.length-1);
+ return links;
+}
+function showTree(index){
+ selection.clear();
+ activeTree=index;
+ render();
+ // La tabella e i suoi simboli rimangono esattamente quelli del CYK completato.
+ // Si ridisegna soltanto il livello SVG, con lo stesso algoritmo e gli stessi colori.
+ const svg=$('arrows');svg.innerHTML='';
+ drawArrows(partial(),index<0?null:traceOptions[index]);
+ document.querySelectorAll('#treeList button').forEach((b,i)=>{
+  b.classList.toggle('primary',i===index+1);
+  b.setAttribute('aria-pressed',String(i===index+1));
+ });
+ $('treeStatus').textContent=index<0?'Final chart: all backpointers.':`Parse tree ${index+1} of ${traceOptions.length}: same final chart, showing only this derivation’s backpointers.`;
+}
+function traceback(){
+ if(count!==steps.length){$('message').textContent='Complete all CYK steps first.';return;}
+ if(!chart[0][tokens.length-1].has('S')){$('message').textContent='Traceback is unavailable: STRING REJECTED.';return;}
+ selection.clear();
+ render();
+ parsedTrees=enumerateTrees();
+ traceOptions=parsedTrees.map(treeLinks);
+ tracebackAmbiguity=traceOptions.length>1;
+ $('acceptance').textContent=traceOptions.length>1?'STRING ACCEPTED (ambiguous)':traceOptions.length===1?'STRING ACCEPTED (not ambiguous)':'STRING REJECTED';
+ const section=$('trees'),list=$('treeList');
+ section.style.display='block';list.innerHTML='';
+ list.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+ if(!traceOptions.length){$('treeStatus').textContent='No derivations from start symbol S.';return;}
+ const makeButton=(text,index)=>{
+  const button=document.createElement('button');button.textContent=text;
+  button.onclick=()=>showTree(index);list.append(button);
+ };
+ makeButton('All backpointers',-1);
+ traceOptions.forEach((_,i)=>makeButton(traceOptions.length===1?'Parse tree':`Parse tree ${i+1}`,i));
+ showTree(-1);
+ section.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function downloadParseTrees(){
+ if(!parsedTrees.length)return;
+ const trees=parsedTrees;
+ const leafCount=t=>!t.children.length?1:t.children.reduce((n,c)=>n+leafCount(c),0);
+ const depth=t=>1+(t.children.length?Math.max(...t.children.map(depth)):0);
+ const scale=2,spacing=105,levelHeight=100,margin=75,titleHeight=60,betweenRows=75,betweenColumns=90;
+ // Arrange trees in pairs: two columns, then a new row for each next pair.
+ const columns=Math.min(2,trees.length);
+ const colWidths=Array.from({length:columns},(_,col)=>{
+  const leaves=Math.max(...trees.filter((_,i)=>i%2===col).map(leafCount));
+  return Math.max(340,150+Math.max(0,leaves-1)*spacing);
+ });
+ const rowCount=Math.ceil(trees.length/2);
+ const rowHeights=Array.from({length:rowCount},(_,row)=>
+  Math.max(...trees.slice(row*2,row*2+2).map(t=>titleHeight+depth(t)*levelHeight)));
+ const width=margin*2+colWidths.reduce((a,b)=>a+b,0)+betweenColumns*(columns-1);
+ const height=margin*2+rowHeights.reduce((a,b)=>a+b,0)+betweenRows*(rowCount-1);
+ const canvas=document.createElement('canvas');canvas.width=Math.ceil(width*scale);canvas.height=Math.ceil(height*scale);
+ const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.strokeStyle='#000';ctx.fillStyle='#000';ctx.lineWidth=2.5;ctx.lineCap='round';
+ trees.forEach((tree,index)=>{
+  const col=index%2,row=Math.floor(index/2);
+  const xLeft=margin+colWidths.slice(0,col).reduce((a,b)=>a+b,0)+betweenColumns*col;
+  const xCenter=xLeft+colWidths[col]/2;
+  const yStart=margin+rowHeights.slice(0,row).reduce((a,b)=>a+b,0)+betweenRows*row;
+  if(trees.length>1){ctx.font='italic 21px Georgia,serif';ctx.fillText('Parse tree '+(index+1),xCenter,yStart);}
+  const leaves=leafCount(tree),xStart=xCenter-(leaves-1)*spacing/2;
+  let cursor=0;
+  function layout(node,level){
+   const children=node.children.map(c=>layout(c,level+1));
+   const x=children.length?(children[0].x+children[children.length-1].x)/2:xStart+cursor++*spacing;
+   return {name:node.name,x,y:yStart+titleHeight+level*levelHeight,children};
+  }
+  const root=layout(tree,0);
+  function paint(node){
+   for(const child of node.children){ctx.beginPath();ctx.moveTo(node.x,node.y+18);ctx.lineTo(child.x,child.y-(child.children.length?18:27));ctx.stroke();paint(child);}
+   ctx.font='italic 30px Georgia,serif';
+   ctx.fillText(node.name,node.x,node.y);
+  }
+  paint(root);
+ });
+ const link=document.createElement('a');link.download='CYK_parse_trees.png';link.href=canvas.toDataURL('image/png');document.body.append(link);link.click();link.remove();
+}
+$('exportTrees').onclick=downloadParseTrees;
+
+let zoomLevel=1;
+function setZoom(value){
+ zoomLevel=Math.max(.1,Math.min(2.5,Math.round(value*10)/10));
+ $('stage').style.zoom=String(zoomLevel);
+ $('zoomValue').textContent=Math.round(zoomLevel*100)+'%';
+ const svg=$('arrows');svg.innerHTML='';
+ drawArrows(partial(),activeTree>=0?traceOptions[activeTree]:null,activeTree<0?newlyAdded():null);
+}
+$('zoomOut').onclick=()=>setZoom(zoomLevel-.1);
+$('zoomIn').onclick=()=>setZoom(zoomLevel+.1);
+$('zoomReset').onclick=()=>setZoom(1);
+$('visual').addEventListener('wheel',event=>{
+ if(!event.ctrlKey)return;
+ event.preventDefault();event.stopPropagation();
+ setZoom(zoomLevel+(event.deltaY<0?.1:-.1));
+},{passive:false});
+$('trace').onclick=traceback;
+// Riorganizza l'interfaccia senza duplicare pulsanti o tabella.
+const workspace=document.createElement('div');workspace.className='workspace';
+const sidebar=document.createElement('aside');sidebar.className='sidebar';sidebar.setAttribute('aria-label','CYK controls and trees');
+const chartColumn=document.createElement('div');chartColumn.className='chart-column';
+const main=document.querySelector('main');const controlsBar=$('step').closest('.buttons');
+main.insertBefore(workspace,controlsBar);workspace.append(sidebar,chartColumn);
+sidebar.append(controlsBar,$('trees'));
+const status=$('status');const instruction=status.nextElementSibling;const zoomBar=$('zoomOut').closest('.buttons');
+sidebar.append(zoomBar);
+status.remove();instruction.remove();chartColumn.append($('visual'),$('message'));const acceptance=document.createElement('div');acceptance.id='acceptance';sidebar.insertBefore(acceptance,$('trees'));
+const grammarPanel=document.createElement('section');grammarPanel.className='sidebar-grammar';
+const grammarTitle=document.createElement('strong');grammarTitle.textContent='Grammar';
+const grammarDisplay=document.createElement('pre');grammarDisplay.id='sidebarGrammar';
+grammarPanel.append(grammarTitle,grammarDisplay);sidebar.insertBefore(grammarPanel,$('trees'));
+function refreshGrammar(){
+  grammarDisplay.textContent=$('grammar').value.trim()||'(empty grammar)';
+  // Measure the actual rendered font so each production fits on one line.
+  const style=getComputedStyle(grammarDisplay);
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  ctx.font=style.font;
+  const lines=grammarDisplay.textContent.split(/\r?\n/);
+  const longest=Math.max(0,...lines.map(line=>ctx.measureText(line).width));
+  const sideStyle=getComputedStyle(sidebar), panelStyle=getComputedStyle(grammarPanel);
+  const extra=parseFloat(sideStyle.paddingLeft)+parseFloat(sideStyle.paddingRight)+parseFloat(sideStyle.borderLeftWidth)+parseFloat(sideStyle.borderRightWidth)+parseFloat(panelStyle.paddingLeft)+parseFloat(panelStyle.paddingRight);
+  workspace.style.setProperty('--sidebar-width',Math.ceil(Math.max(145,longest+extra+4))+'px');
+}
+$('grammar').addEventListener('input',refreshGrammar);refreshGrammar();
+$('clearGrammar').addEventListener('click',()=>{$('grammar').value='';$('grammar').dispatchEvent(new Event('input',{bubbles:true}));$('grammar').focus()});
+$('clearInput').addEventListener('click',()=>{$('input').value='';$('input').dispatchEvent(new Event('input',{bubbles:true}));$('input').focus()});
+zoomBar.classList.add('sidebar-zoom');
+function updateSidebar(){
+ const inTrace=$('trees').style.display!=='none';
+ controlsBar.style.display=inTrace?'none':'flex';
+ $('trees').style.display=inTrace?'block':'none';
+}
+const originalTraceback=traceback;
+$('trace').onclick=()=>{originalTraceback();updateSidebar()};
+// Gli handler vengono collegati DOPO la loro definizione, per evitare
+// che il tasto "Prepare CYK" scavalchi il ripristino della barra laterale.
+
+
+function safe(fn){try{fn();$('message').textContent=''}catch(e){$('message').textContent=e.message}}
+let intermediateEnabled=false;
+const isIntermediate=s=>s&&(s.type==='focus'||s.type==='select'||s.type==='term-focus');
+function updateIntermediateState(){
+ const button=$('intermediateToggle'),state=$('intermediateState');
+ button.textContent='Intermediate highlighting: '+(intermediateEnabled?'ON':'OFF');
+ button.setAttribute('aria-pressed',String(intermediateEnabled));
+ state.style.display=intermediateEnabled?'block':'none';
+ if(!intermediateEnabled)return;
+ const last=steps[count-1],next=steps[count];
+ state.textContent=count===steps.length?'Done':last&&isIntermediate(last)?'To be done':last?'Done':'To be done';
+}
+$('intermediateToggle').onclick=()=>{intermediateEnabled=!intermediateEnabled;updateIntermediateState()};
+$('init').onclick=()=>safe(compute);const advance=()=>{if(count<steps.length){tracebackAmbiguity=null;if(!intermediateEnabled){while(count<steps.length&&isIntermediate(steps[count]))count++;}if(count<steps.length)count++;render()}};$('step').onclick=advance;$('visual').addEventListener('click',()=>{if(count===steps.length){if(selection.size){selection.clear();render();}}else advance();});$('all').onclick=()=>{tracebackAmbiguity=null;count=steps.length;render()};$('back').onclick=()=>{if(count>0){tracebackAmbiguity=null;count--;if(!intermediateEnabled){while(count>0&&isIntermediate(steps[count-1]))count--;}for(const key of selection.keys()){const [i,j]=key.split(':').map(Number);if(!visible(i,j))selection.delete(key);}render()}};$('reset').onclick=()=>{tracebackAmbiguity=null;count=0;selection.clear();render()};
+// Quando cambia la stringa o la grammatica, torna sempre ai controlli di parsing.
+for(const id of ['init','step','all','back','reset']){
+ const button=$(id),original=button.onclick;
+ button.onclick=function(event){
+  if(id==='init'||id==='step'||id==='all'||id==='back'||id==='reset'){
+   $('trees').style.display='none';
+   activeTree=-1;
+   updateSidebar();
+  }
+  original.call(this,event);
+  updateSidebar();
+ };
+}
+safe(compute);updateSidebar();
+})();
+</script></body></html>

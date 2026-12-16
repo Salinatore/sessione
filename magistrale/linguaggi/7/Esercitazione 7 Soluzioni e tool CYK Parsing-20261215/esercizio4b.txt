@@ -1,0 +1,2 @@
+La stringa "atcs" non appartiene a L(G) in quanto X_14 non contiene la variabile iniziale S
+(non ci sono quindi parse trees per "atcs").

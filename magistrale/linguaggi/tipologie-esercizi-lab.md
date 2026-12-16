@@ -27,3 +27,7 @@ Due macro-categorie di esercizi:
 - Mostrare se un CFG è ambiguo (1)
 - Creazione PDA a stato finale e a pila vuota (1)
 - Trasformazione PDA da stato finale a pila vuota (2)
+- Trasformazione PDA da pila vuota a stato finale (2)
+- Trasformazione CFG a PDA da pila vuota (2) <da rivedere>
+- Mostrare la lm di una stringa dato un CFG (1)
+- Descrizioni istantanee di un PDA per riconoscere una stringa (1)
