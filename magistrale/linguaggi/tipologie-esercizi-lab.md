@@ -37,3 +37,9 @@ Due macro-categorie di esercizi:
 
 - Ugualianza formule logiche proposizionali
 - Capire se un modello soddisfa una formula
+
+## MODEL CHECKING
+
+- Dato un LTS dire se sono soddisfatte delle proprietà
+- Costruire automa LTS composizione da LTS testule
+- Dire se un Petri Net è bounded
